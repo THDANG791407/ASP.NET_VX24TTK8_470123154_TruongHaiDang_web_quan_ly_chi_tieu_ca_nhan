@@ -1,0 +1,192 @@
+:root {
+  --brand: #4f46e5;
+  --brand-dark: #4338ca;
+  --page-bg: #f4f6fb;
+  --income: #16a34a;
+  --expense: #dc2626;
+}
+
+html {
+  font-size: 15px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+body {
+  background: var(--page-bg);
+  color: #1f2937;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Thanh điều hướng */
+.app-nav {
+  background: linear-gradient(90deg, #4338ca, #6366f1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .15);
+}
+
+.app-nav .nav-link {
+  color: rgba(255, 255, 255, .85);
+}
+
+.app-nav .nav-link:hover,
+.app-nav .nav-link.active {
+  color: #fff;
+}
+
+.app-nav .nav-link.active {
+  font-weight: 600;
+}
+
+.app-nav .btn-link {
+  text-decoration: none;
+  border: 0;
+}
+
+.app-container {
+  padding-top: 1.5rem;
+  min-height: calc(100vh - 140px);
+}
+
+.app-footer {
+  padding: 1.25rem 0;
+}
+
+.page-title {
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+/* Thẻ nội dung */
+.app-card {
+  border: 0;
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, .08), 0 1px 2px rgba(16, 24, 40, .04);
+}
+
+.app-card .card-header {
+  background: transparent;
+  font-weight: 600;
+  border-bottom: 1px solid #eef0f4;
+  padding: .9rem 1.1rem;
+}
+
+/* Thẻ thống kê */
+.stat-card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 1.1rem 1.25rem;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
+  height: 100%;
+  border-left: 5px solid var(--brand);
+}
+
+.stat-card.income {
+  border-left-color: var(--income);
+}
+
+.stat-card.expense {
+  border-left-color: var(--expense);
+}
+
+.stat-label {
+  color: #6b7280;
+  font-size: .85rem;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.stat-value {
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin-top: .15rem;
+}
+
+/* Nút */
+.btn-primary {
+  --bs-btn-bg: var(--brand);
+  --bs-btn-border-color: var(--brand);
+  --bs-btn-hover-bg: var(--brand-dark);
+  --bs-btn-hover-border-color: var(--brand-dark);
+  --bs-btn-active-bg: var(--brand-dark);
+  --bs-btn-active-border-color: var(--brand-dark);
+  --bs-btn-disabled-bg: var(--brand);
+  --bs-btn-disabled-border-color: var(--brand);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--brand);
+  --bs-btn-border-color: var(--brand);
+  --bs-btn-hover-bg: var(--brand);
+  --bs-btn-hover-border-color: var(--brand);
+  --bs-btn-active-bg: var(--brand-dark);
+  --bs-btn-active-border-color: var(--brand-dark);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: #a5b4fc;
+  box-shadow: 0 0 0 .2rem rgba(99, 102, 241, .2);
+}
+
+/* Bảng */
+.table-app thead th {
+  font-size: .8rem;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: #6b7280;
+  border-bottom-width: 1px;
+  white-space: nowrap;
+}
+
+.table-app td {
+  vertical-align: middle;
+}
+
+.amount-in {
+  color: var(--income);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.amount-out {
+  color: var(--expense);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge-thu {
+  background: #dcfce7;
+  color: #166534;
+  font-weight: 500;
+}
+
+.badge-chi {
+  background: #fee2e2;
+  color: #991b1b;
+  font-weight: 500;
+}
+
+.chart-box {
+  position: relative;
+  height: 300px;
+}
+
+/* Trang giới thiệu */
+.hero {
+  background: linear-gradient(135deg, #4338ca 0%, #6366f1 60%, #818cf8 100%);
+  color: #fff;
+  border-radius: 20px;
+  padding: 3.5rem 2rem;
+}
+
+.hero h1 {
+  font-weight: 800;
+}
+
+.feature-icon {
+  font-size: 2rem;
+}

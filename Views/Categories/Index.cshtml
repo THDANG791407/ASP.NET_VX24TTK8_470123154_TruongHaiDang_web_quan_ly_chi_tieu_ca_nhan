@@ -1,0 +1,40 @@
+@model List<Category>
+@{
+    ViewData["Title"] = "Danh mục";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="page-title mb-0">Danh mục</h1>
+    <a asp-action="Create" class="btn btn-primary">+ Thêm danh mục</a>
+</div>
+
+<div class="row g-4">
+    @foreach (var type in new[] { CategoryType.Thu, CategoryType.Chi })
+    {
+        var items = Model.Where(x => x.Type == type).ToList();
+        <div class="col-md-6">
+            <div class="card app-card">
+                <div class="card-header">
+                    <span class="badge @(type == CategoryType.Thu ? "badge-thu" : "badge-chi")">@Fmt.TypeName(type)</span>
+                    <span class="text-muted small ms-1">(@items.Count)</span>
+                </div>
+                <ul class="list-group list-group-flush">
+                    @foreach (var c in items)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>@c.Name</span>
+                            <span class="text-nowrap">
+                                <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-outline-primary">Sửa</a>
+                                <a asp-action="Delete" asp-route-id="@c.Id" class="btn btn-sm btn-outline-danger">Xóa</a>
+                            </span>
+                        </li>
+                    }
+                    @if (items.Count == 0)
+                    {
+                        <li class="list-group-item text-muted">Chưa có danh mục.</li>
+                    }
+                </ul>
+            </div>
+        </div>
+    }
+</div>

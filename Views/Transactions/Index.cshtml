@@ -1,0 +1,110 @@
+@model TransactionListViewModel
+@{
+    ViewData["Title"] = "Giao dịch";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="page-title mb-0">Giao dịch</h1>
+    <a asp-action="Create" class="btn btn-primary">+ Thêm giao dịch</a>
+</div>
+
+<div class="card app-card mb-3">
+    <div class="card-body">
+        <form method="get" asp-action="Index" class="row g-2 align-items-end">
+            @if (string.IsNullOrEmpty(Model.Month))
+            {
+                <input type="hidden" name="all" value="true" />
+            }
+            <div class="col-md-3">
+                <label class="form-label small text-muted mb-1">Tháng</label>
+                <input type="month" name="month" value="@Model.Month" class="form-control" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small text-muted mb-1">Loại</label>
+                <select name="type" class="form-select">
+                    <option value="">Tất cả</option>
+                    <option value="Thu" selected="@(Model.Type == CategoryType.Thu)">Thu nhập</option>
+                    <option value="Chi" selected="@(Model.Type == CategoryType.Chi)">Chi tiêu</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small text-muted mb-1">Danh mục</label>
+                <select name="categoryId" class="form-select">
+                    <option value="">Tất cả</option>
+                    @foreach (var c in Model.Categories)
+                    {
+                        <option value="@c.Id" selected="@(Model.CategoryId == c.Id)">@c.Name (@Fmt.TypeName(c.Type))</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Lọc</button>
+                <a asp-action="Index" asp-route-all="true" class="btn btn-outline-secondary">Tất cả thời gian</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-4">
+        <div class="stat-card income">
+            <div class="stat-label">Tổng thu</div>
+            <div class="stat-value text-success">@Fmt.Money(Model.Income)</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card expense">
+            <div class="stat-label">Tổng chi</div>
+            <div class="stat-value text-danger">@Fmt.Money(Model.Expense)</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-label">Chênh lệch</div>
+            <div class="stat-value @(Model.Balance >= 0 ? "text-primary" : "text-danger")">@Fmt.Money(Model.Balance)</div>
+        </div>
+    </div>
+</div>
+
+<div class="card app-card">
+    <div class="table-responsive">
+        <table class="table table-app table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Ngày</th>
+                    <th>Danh mục</th>
+                    <th>Ghi chú</th>
+                    <th class="text-end">Số tiền</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var t in Model.Items)
+                {
+                    var isIncome = t.Category?.Type == CategoryType.Thu;
+                    <tr>
+                        <td class="text-nowrap">@Fmt.Date(t.Date)</td>
+                        <td><span class="badge @(isIncome ? "badge-thu" : "badge-chi")">@t.Category?.Name</span></td>
+                        <td class="text-muted">@t.Note</td>
+                        <td class="text-end @(isIncome ? "amount-in" : "amount-out")">@(isIncome ? "+" : "-")@Fmt.Money(t.Amount)</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@t.Id" class="btn btn-sm btn-outline-primary">Sửa</a>
+                            <a asp-action="Delete" asp-route-id="@t.Id" class="btn btn-sm btn-outline-danger">Xóa</a>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Items.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-5">
+                            <p class="mb-3">Không có giao dịch nào.</p>
+                            <form asp-action="SeedDemo" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">Tạo dữ liệu mẫu để thử</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

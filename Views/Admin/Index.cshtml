@@ -1,0 +1,95 @@
+@model AdminViewModel
+@{
+    ViewData["Title"] = "Quản trị";
+}
+
+<h1 class="page-title mb-3">Quản trị người dùng</h1>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-label">Người dùng</div>
+            <div class="stat-value">@Model.TotalUsers</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card income">
+            <div class="stat-label">Tổng giao dịch</div>
+            <div class="stat-value">@Model.TotalTransactions</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card expense">
+            <div class="stat-label">Tài khoản bị khóa</div>
+            <div class="stat-value">@Model.LockedUsers</div>
+        </div>
+    </div>
+</div>
+
+<div class="card app-card">
+    <div class="table-responsive">
+        <table class="table table-app table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Email</th>
+                    <th>Vai trò</th>
+                    <th class="text-end">Giao dịch</th>
+                    <th class="text-end">Tổng thu</th>
+                    <th class="text-end">Tổng chi</th>
+                    <th>Hoạt động gần nhất</th>
+                    <th>Trạng thái</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var u in Model.Users)
+                {
+                    <tr>
+                        <td>@u.Email</td>
+                        <td>
+                            @if (u.IsAdmin)
+                            {
+                                <span class="badge bg-primary">Admin</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Người dùng</span>
+                            }
+                        </td>
+                        <td class="text-end">@u.TransactionCount</td>
+                        <td class="text-end amount-in">@Fmt.Money(u.TotalIncome)</td>
+                        <td class="text-end amount-out">@Fmt.Money(u.TotalExpense)</td>
+                        <td>@(u.LastActivity.HasValue ? Fmt.Date(u.LastActivity.Value) : "—")</td>
+                        <td>
+                            @if (u.IsLocked)
+                            {
+                                <span class="badge bg-danger">Bị khóa</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">Hoạt động</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            @if (!u.IsSelf)
+                            {
+                                if (u.IsLocked)
+                                {
+                                    <form asp-action="Unlock" asp-route-id="@u.Id" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-success">Mở khóa</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form asp-action="Lock" asp-route-id="@u.Id" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Khóa</button>
+                                    </form>
+                                }
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

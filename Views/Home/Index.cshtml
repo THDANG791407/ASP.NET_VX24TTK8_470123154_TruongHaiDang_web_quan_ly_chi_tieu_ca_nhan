@@ -1,0 +1,157 @@
+@model DashboardViewModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Tổng quan";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h1 class="page-title mb-0">Tổng quan</h1>
+        <div class="text-muted">@Model.MonthLabel</div>
+    </div>
+    <form method="get" asp-action="Index" class="d-flex gap-2">
+        <input type="month" name="month" value="@Model.Month" class="form-control" onchange="this.form.submit()" />
+        <a asp-controller="Transactions" asp-action="Create" class="btn btn-primary text-nowrap">+ Thêm giao dịch</a>
+    </form>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card income">
+            <div class="stat-label">Tổng thu</div>
+            <div class="stat-value text-success">@Fmt.Money(Model.Income)</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card expense">
+            <div class="stat-label">Tổng chi</div>
+            <div class="stat-value text-danger">@Fmt.Money(Model.Expense)</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-label">Số dư</div>
+            <div class="stat-value @(Model.Balance >= 0 ? "text-primary" : "text-danger")">@Fmt.Money(Model.Balance)</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-5">
+        <div class="card app-card h-100">
+            <div class="card-header">Chi tiêu theo danh mục</div>
+            <div class="card-body">
+                @if (Model.ExpenseByCategory.Any())
+                {
+                    <div class="chart-box"><canvas id="catChart"></canvas></div>
+                }
+                else
+                {
+                    <p class="text-muted text-center my-5">Chưa có khoản chi nào trong tháng này.</p>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card app-card h-100">
+            <div class="card-header">Thu chi 6 tháng gần nhất</div>
+            <div class="card-body">
+                <div class="chart-box"><canvas id="monthChart"></canvas></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card app-card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Giao dịch gần đây</span>
+        <a asp-controller="Transactions" asp-action="Index" asp-route-all="true" class="small">Xem tất cả</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-app mb-0">
+            <thead>
+                <tr>
+                    <th>Ngày</th>
+                    <th>Danh mục</th>
+                    <th>Ghi chú</th>
+                    <th class="text-end">Số tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var t in Model.Recent)
+                {
+                    var isIncome = t.Category?.Type == CategoryType.Thu;
+                    <tr>
+                        <td>@Fmt.Date(t.Date)</td>
+                        <td><span class="badge @(isIncome ? "badge-thu" : "badge-chi")">@t.Category?.Name</span></td>
+                        <td class="text-muted">@t.Note</td>
+                        <td class="text-end @(isIncome ? "amount-in" : "amount-out")">@(isIncome ? "+" : "-")@Fmt.Money(t.Amount)</td>
+                    </tr>
+                }
+                @if (!Model.Recent.Any())
+                {
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-4">
+                            Chưa có giao dịch. <a asp-controller="Transactions" asp-action="Create">Thêm giao dịch đầu tiên</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script>
+        const money = v => Number(v).toLocaleString('vi-VN') + ' ₫';
+
+        const catEl = document.getElementById('catChart');
+        if (catEl) {
+            const catLabels = @Html.Raw(JsonSerializer.Serialize(Model.ExpenseByCategory.Select(x => x.Name)));
+            const catData = @Html.Raw(JsonSerializer.Serialize(Model.ExpenseByCategory.Select(x => x.Total)));
+            const palette = ['#4f46e5', '#0ea5e9', '#14b8a6', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#84cc16', '#f97316', '#64748b'];
+            new Chart(catEl, {
+                type: 'doughnut',
+                data: {
+                    labels: catLabels,
+                    datasets: [{
+                        data: catData,
+                        backgroundColor: catLabels.map((_, i) => palette[i % palette.length]),
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    cutout: '60%',
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: { callbacks: { label: c => ' ' + c.label + ': ' + money(c.parsed) } }
+                    }
+                }
+            });
+        }
+
+        const monthLabels = @Html.Raw(JsonSerializer.Serialize(Model.Monthly.Select(x => x.Label)));
+        const monthIncome = @Html.Raw(JsonSerializer.Serialize(Model.Monthly.Select(x => x.Income)));
+        const monthExpense = @Html.Raw(JsonSerializer.Serialize(Model.Monthly.Select(x => x.Expense)));
+        new Chart(document.getElementById('monthChart'), {
+            type: 'bar',
+            data: {
+                labels: monthLabels,
+                datasets: [
+                    { label: 'Thu', data: monthIncome, backgroundColor: '#16a34a', borderRadius: 4 },
+                    { label: 'Chi', data: monthExpense, backgroundColor: '#dc2626', borderRadius: 4 }
+                ]
+            },
+            options: {
+                maintainAspectRatio: false,
+                scales: { y: { beginAtZero: true, ticks: { callback: v => Number(v).toLocaleString('vi-VN') } } },
+                plugins: {
+                    legend: { position: 'bottom' },
+                    tooltip: { callbacks: { label: c => ' ' + c.dataset.label + ': ' + money(c.parsed.y) } }
+                }
+            }
+        });
+    </script>
+}
