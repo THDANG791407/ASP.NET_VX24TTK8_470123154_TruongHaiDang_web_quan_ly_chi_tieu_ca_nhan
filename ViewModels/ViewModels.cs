@@ -6,6 +6,12 @@ namespace QuanLyChiTieu.ViewModels
 
     public record MonthSum(string Label, decimal Income, decimal Expense);
 
+    public record BudgetStatus(string Name, decimal Limit, decimal Spent)
+    {
+        public decimal Percent => Limit <= 0 ? 0 : Math.Round(Spent / Limit * 100, 0);
+        public bool Over => Spent > Limit;
+    }
+
     public class DashboardViewModel
     {
         public string Month { get; set; } = "";
@@ -15,6 +21,7 @@ namespace QuanLyChiTieu.ViewModels
         public decimal Balance => Income - Expense;
         public List<CategorySum> ExpenseByCategory { get; set; } = new();
         public List<MonthSum> Monthly { get; set; } = new();
+        public List<BudgetStatus> Budgets { get; set; } = new();
         public List<Transaction> Recent { get; set; } = new();
     }
 
@@ -28,6 +35,10 @@ namespace QuanLyChiTieu.ViewModels
         public decimal Income { get; set; }
         public decimal Expense { get; set; }
         public decimal Balance => Income - Expense;
+        public int Page { get; set; } = 1;
+        public int TotalPages { get; set; } = 1;
+        public int TotalCount { get; set; }
+        public int PageSize { get; set; } = 20;
     }
 
     public class AdminUserRow

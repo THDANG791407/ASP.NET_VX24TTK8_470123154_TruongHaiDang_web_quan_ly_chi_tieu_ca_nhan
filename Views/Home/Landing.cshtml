@@ -1,33 +1,41 @@
 @{
     ViewData["Title"] = "Trang chủ";
+    ViewData["BodyClass"] = "page-landing";
 }
 
-<div class="hero text-center mb-4">
-    <h1 class="display-5">Quản lý chi tiêu cá nhân</h1>
-    <p class="lead mb-4">Ghi lại thu chi mỗi ngày, xem báo cáo theo tháng và biết tiền của bạn đi đâu.</p>
-    <a class="btn btn-light btn-lg me-2" asp-area="Identity" asp-page="/Account/Register">Đăng ký miễn phí</a>
-    <a class="btn btn-outline-light btn-lg" asp-area="Identity" asp-page="/Account/Login">Đăng nhập</a>
-</div>
+<section class="hero-wrap">
+    <div class="hero">
+        <div class="hero-kicker">財 源 廣 進</div>
+        <h1>Quản lý chi tiêu cá nhân</h1>
+        <p class="lead">Giữ tiền như giữ nước: biết dòng chảy đi đâu, mới giữ được tài lộc.</p>
+        <div class="d-flex flex-wrap gap-2 justify-content-center justify-content-lg-start">
+            <a class="btn btn-primary btn-lg" asp-area="Identity" asp-page="/Account/Register">Đăng ký miễn phí</a>
+            <a class="btn btn-outline-light btn-lg" asp-area="Identity" asp-page="/Account/Login">Đăng nhập</a>
+        </div>
+    </div>
+</section>
+
+<div class="gold-divider"><span>◆</span></div>
 
 <div class="row g-3">
     <div class="col-md-4">
         <div class="card app-card h-100 text-center p-3">
-            <div class="feature-icon">📝</div>
-            <h5 class="mt-2">Ghi chép nhanh</h5>
+            <div><span class="feature-num">壹</span></div>
+            <h5>Ghi chép nhanh</h5>
             <p class="text-muted mb-0">Thêm khoản thu, khoản chi theo danh mục chỉ trong vài giây.</p>
         </div>
     </div>
     <div class="col-md-4">
         <div class="card app-card h-100 text-center p-3">
-            <div class="feature-icon">📊</div>
-            <h5 class="mt-2">Báo cáo trực quan</h5>
-            <p class="text-muted mb-0">Biểu đồ chi tiêu theo danh mục và so sánh thu chi 6 tháng.</p>
+            <div><span class="feature-num">貳</span></div>
+            <h5>Báo cáo trực quan</h5>
+            <p class="text-muted mb-0">Biểu đồ chi tiêu theo danh mục, so sánh thu chi 6 tháng và theo dõi ngân sách.</p>
         </div>
     </div>
     <div class="col-md-4">
         <div class="card app-card h-100 text-center p-3">
-            <div class="feature-icon">🔒</div>
-            <h5 class="mt-2">Dữ liệu riêng tư</h5>
+            <div><span class="feature-num">參</span></div>
+            <h5>Dữ liệu riêng tư</h5>
             <p class="text-muted mb-0">Mỗi người dùng chỉ nhìn thấy dữ liệu của chính mình.</p>
         </div>
     </div>

@@ -34,9 +34,9 @@
                     <th>Email</th>
                     <th>Vai trò</th>
                     <th class="text-end">Giao dịch</th>
-                    <th class="text-end">Tổng thu</th>
-                    <th class="text-end">Tổng chi</th>
-                    <th>Hoạt động gần nhất</th>
+                    <th class="text-end d-none d-lg-table-cell">Tổng thu</th>
+                    <th class="text-end d-none d-lg-table-cell">Tổng chi</th>
+                    <th class="d-none d-lg-table-cell">Hoạt động gần nhất</th>
                     <th>Trạng thái</th>
                     <th></th>
                 </tr>
@@ -45,7 +45,7 @@
                 @foreach (var u in Model.Users)
                 {
                     <tr>
-                        <td>@u.Email</td>
+                        <td class="text-break">@u.Email</td>
                         <td>
                             @if (u.IsAdmin)
                             {
@@ -57,9 +57,9 @@
                             }
                         </td>
                         <td class="text-end">@u.TransactionCount</td>
-                        <td class="text-end amount-in">@Fmt.Money(u.TotalIncome)</td>
-                        <td class="text-end amount-out">@Fmt.Money(u.TotalExpense)</td>
-                        <td>@(u.LastActivity.HasValue ? Fmt.Date(u.LastActivity.Value) : "—")</td>
+                        <td class="text-end amount-in d-none d-lg-table-cell">@Fmt.Money(u.TotalIncome)</td>
+                        <td class="text-end amount-out d-none d-lg-table-cell">@Fmt.Money(u.TotalExpense)</td>
+                        <td class="d-none d-lg-table-cell">@(u.LastActivity.HasValue ? Fmt.Date(u.LastActivity.Value) : "—")</td>
                         <td>
                             @if (u.IsLocked)
                             {

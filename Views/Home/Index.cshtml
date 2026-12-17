@@ -9,8 +9,8 @@
         <h1 class="page-title mb-0">Tổng quan</h1>
         <div class="text-muted">@Model.MonthLabel</div>
     </div>
-    <form method="get" asp-action="Index" class="d-flex gap-2">
-        <input type="month" name="month" value="@Model.Month" class="form-control" onchange="this.form.submit()" />
+    <form method="get" asp-action="Index" class="d-flex flex-wrap gap-2">
+        <input type="month" name="month" value="@Model.Month" class="form-control w-auto" onchange="this.form.submit()" />
         <a asp-controller="Transactions" asp-action="Create" class="btn btn-primary text-nowrap">+ Thêm giao dịch</a>
     </form>
 </div>
@@ -62,6 +62,50 @@
     </div>
 </div>
 
+<div class="card app-card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Ngân sách tháng này</span>
+        <a asp-controller="Categories" asp-action="Index" class="small">Đặt hạn mức</a>
+    </div>
+    <div class="card-body">
+        @if (Model.Budgets.Any())
+        {
+            <div class="row g-4">
+                @foreach (var b in Model.Budgets)
+                {
+                    var barClass = b.Over ? "bg-danger" : (b.Percent >= 80 ? "bg-warning" : "bg-success");
+                    <div class="col-md-6">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="fw-semibold">@b.Name</span>
+                            <span class="@(b.Over ? "text-danger fw-semibold" : "text-muted")">
+                                @Fmt.Money(b.Spent) / @Fmt.Money(b.Limit)
+                            </span>
+                        </div>
+                        <div class="progress" role="progressbar" aria-valuenow="@Math.Min(b.Percent, 100)" aria-valuemin="0" aria-valuemax="100">
+                            <div class="progress-bar @barClass" style="width: @(Math.Min(b.Percent, 100))%"></div>
+                        </div>
+                        @if (b.Over)
+                        {
+                            <div class="small text-danger mt-1">Vượt hạn mức @Fmt.Money(b.Spent - b.Limit)</div>
+                        }
+                        else
+                        {
+                            <div class="small text-muted mt-1">Đã dùng @b.Percent% · còn @Fmt.Money(b.Limit - b.Spent)</div>
+                        }
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="text-muted mb-0">
+                Chưa đặt hạn mức nào. Vào <a asp-controller="Categories" asp-action="Index">Danh mục</a>,
+                sửa một danh mục chi tiêu và nhập hạn mức hàng tháng để theo dõi ở đây.
+            </p>
+        }
+    </div>
+</div>
+
 <div class="card app-card">
     <div class="card-header d-flex justify-content-between align-items-center">
         <span>Giao dịch gần đây</span>
@@ -73,7 +117,7 @@
                 <tr>
                     <th>Ngày</th>
                     <th>Danh mục</th>
-                    <th>Ghi chú</th>
+                    <th class="d-none d-md-table-cell">Ghi chú</th>
                     <th class="text-end">Số tiền</th>
                 </tr>
             </thead>
@@ -82,9 +126,18 @@
                 {
                     var isIncome = t.Category?.Type == CategoryType.Thu;
                     <tr>
-                        <td>@Fmt.Date(t.Date)</td>
-                        <td><span class="badge @(isIncome ? "badge-thu" : "badge-chi")">@t.Category?.Name</span></td>
-                        <td class="text-muted">@t.Note</td>
+                        <td class="text-nowrap">
+                            <span class="d-none d-sm-inline">@Fmt.Date(t.Date)</span>
+                            <span class="d-sm-none">@Fmt.ShortDate(t.Date)</span>
+                        </td>
+                        <td>
+                            <span class="badge @(isIncome ? "badge-thu" : "badge-chi")">@t.Category?.Name</span>
+                            @if (!string.IsNullOrEmpty(t.Note))
+                            {
+                                <div class="d-md-none small text-muted mt-1">@t.Note</div>
+                            }
+                        </td>
+                        <td class="text-muted d-none d-md-table-cell">@t.Note</td>
                         <td class="text-end @(isIncome ? "amount-in" : "amount-out")">@(isIncome ? "+" : "-")@Fmt.Money(t.Amount)</td>
                     </tr>
                 }
@@ -102,15 +155,20 @@
 </div>
 
 @section Scripts {
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="~/lib/chartjs/chart.umd.js"></script>
     <script>
         const money = v => Number(v).toLocaleString('vi-VN') + ' ₫';
+
+        // Màu chữ, đường kẻ hợp nền xanh đêm
+        Chart.defaults.color = '#c3cfd8';
+        Chart.defaults.borderColor = 'rgba(216, 180, 95, 0.15)';
+        Chart.defaults.font.family = '"Segoe UI", system-ui, sans-serif';
 
         const catEl = document.getElementById('catChart');
         if (catEl) {
             const catLabels = @Html.Raw(JsonSerializer.Serialize(Model.ExpenseByCategory.Select(x => x.Name)));
             const catData = @Html.Raw(JsonSerializer.Serialize(Model.ExpenseByCategory.Select(x => x.Total)));
-            const palette = ['#4f46e5', '#0ea5e9', '#14b8a6', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#84cc16', '#f97316', '#64748b'];
+            const palette = ['#d8b45f', '#4fb3a5', '#e0705f', '#7aa7d9', '#a88bd0', '#e39a52', '#6fbf8b', '#d9798f', '#8aa0ad', '#b9a36a'];
             new Chart(catEl, {
                 type: 'doughnut',
                 data: {
@@ -118,7 +176,8 @@
                     datasets: [{
                         data: catData,
                         backgroundColor: catLabels.map((_, i) => palette[i % palette.length]),
-                        borderWidth: 0
+                        borderWidth: 2,
+                        borderColor: '#0b1a2b'
                     }]
                 },
                 options: {
@@ -140,8 +199,8 @@
             data: {
                 labels: monthLabels,
                 datasets: [
-                    { label: 'Thu', data: monthIncome, backgroundColor: '#16a34a', borderRadius: 4 },
-                    { label: 'Chi', data: monthExpense, backgroundColor: '#dc2626', borderRadius: 4 }
+                    { label: 'Thu', data: monthIncome, backgroundColor: '#66c9a0', borderRadius: 4 },
+                    { label: 'Chi', data: monthExpense, backgroundColor: '#ee7b6b', borderRadius: 4 }
                 ]
             },
             options: {

@@ -20,6 +20,13 @@ namespace QuanLyChiTieu.Controllers
         private Task<Category?> FindMine(int? id) =>
             _context.Categories.FirstOrDefaultAsync(c => c.Id == id && c.UserId == CurrentUserId);
 
+        // Hạn mức chỉ áp dụng cho danh mục chi tiêu và phải lớn hơn 0
+        private static void NormalizeBudget(Category c)
+        {
+            if (c.Type != CategoryType.Chi || !c.MonthlyBudget.HasValue || c.MonthlyBudget.Value <= 0)
+                c.MonthlyBudget = null;
+        }
+
         public async Task<IActionResult> Index()
         {
             await DefaultData.EnsureCategoriesAsync(_context, CurrentUserId);
@@ -34,10 +41,11 @@ namespace QuanLyChiTieu.Controllers
         public IActionResult Create() => View(new Category());
 
         [HttpPost, ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Name,Type")] Category category)
+        public async Task<IActionResult> Create([Bind("Name,Type,MonthlyBudget")] Category category)
         {
             if (!ModelState.IsValid) return View(category);
 
+            NormalizeBudget(category);
             category.UserId = CurrentUserId;
             _context.Add(category);
             await _context.SaveChangesAsync();
@@ -52,14 +60,16 @@ namespace QuanLyChiTieu.Controllers
         }
 
         [HttpPost, ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,Name,Type")] Category category)
+        public async Task<IActionResult> Edit(int id, [Bind("Id,Name,Type,MonthlyBudget")] Category category)
         {
             var item = await FindMine(id);
             if (item == null) return NotFound();
             if (!ModelState.IsValid) return View(category);
 
+            NormalizeBudget(category);
             item.Name = category.Name;
             item.Type = category.Type;
+            item.MonthlyBudget = category.MonthlyBudget;
             await _context.SaveChangesAsync();
             TempData["Success"] = "Đã cập nhật danh mục.";
             return RedirectToAction(nameof(Index));

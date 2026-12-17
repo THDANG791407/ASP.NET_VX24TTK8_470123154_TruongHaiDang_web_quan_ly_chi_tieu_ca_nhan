@@ -1,0 +1,19 @@
+@page
+@model AccessDeniedModel
+@{
+    ViewData["Title"] = "Không có quyền truy cập";
+    ViewData["BodyClass"] = "page-auth";
+}
+
+<div class="auth-wrap">
+    <div class="auth-card text-center">
+        <svg class="auth-emblem" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+            <circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="1.5" />
+            <circle cx="32" cy="32" r="23" fill="none" stroke="currentColor" stroke-width="1" opacity=".6" />
+            <rect x="22" y="22" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" />
+        </svg>
+        <h1>Không có quyền truy cập</h1>
+        <p class="auth-sub">Tài khoản của bạn không được phép xem trang này.</p>
+        <a class="btn btn-primary" asp-area="" asp-controller="Home" asp-action="Index">Về trang chủ</a>
+    </div>
+</div>

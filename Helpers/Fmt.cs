@@ -12,6 +12,9 @@ namespace QuanLyChiTieu.Helpers
         public static string Date(DateTime d) =>
             d.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
 
+        public static string ShortDate(DateTime d) =>
+            d.ToString("dd/MM/yy", CultureInfo.InvariantCulture);
+
         public static string TypeName(CategoryType type) =>
             type == CategoryType.Thu ? "Thu nhập" : "Chi tiêu";
 

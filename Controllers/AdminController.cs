@@ -71,6 +71,8 @@ namespace QuanLyChiTieu.Controllers
 
             await _users.SetLockoutEnabledAsync(user, true);
             await _users.SetLockoutEndDateAsync(user, DateTimeOffset.UtcNow.AddYears(100));
+            // Đổi security stamp để các phiên đang đăng nhập của người này bị vô hiệu
+            await _users.UpdateSecurityStampAsync(user);
             TempData["Success"] = $"Đã khóa tài khoản {user.Email}.";
             return RedirectToAction(nameof(Index));
         }
@@ -82,6 +84,7 @@ namespace QuanLyChiTieu.Controllers
             if (user == null) return NotFound();
 
             await _users.SetLockoutEndDateAsync(user, null);
+            await _users.ResetAccessFailedCountAsync(user);
             TempData["Success"] = $"Đã mở khóa tài khoản {user.Email}.";
             return RedirectToAction(nameof(Index));
         }

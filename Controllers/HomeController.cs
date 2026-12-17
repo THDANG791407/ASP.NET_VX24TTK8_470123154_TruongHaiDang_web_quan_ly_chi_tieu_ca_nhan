@@ -34,6 +34,7 @@ namespace QuanLyChiTieu.Controllers
                 {
                     t.Date,
                     t.Amount,
+                    t.CategoryId,
                     Type = t.Category!.Type,
                     CategoryName = t.Category!.Name
                 })
@@ -64,6 +65,19 @@ namespace QuanLyChiTieu.Controllers
                     inMonth.Where(r => r.Type == CategoryType.Thu).Sum(r => r.Amount),
                     inMonth.Where(r => r.Type == CategoryType.Chi).Sum(r => r.Amount)));
             }
+
+            // Ngân sách: so sánh chi tiêu trong tháng với hạn mức của từng danh mục
+            var budgetCategories = await _db.Categories
+                .Where(c => c.UserId == userId && c.Type == CategoryType.Chi && c.MonthlyBudget > 0)
+                .ToListAsync();
+
+            vm.Budgets = budgetCategories
+                .Select(c => new BudgetStatus(
+                    c.Name,
+                    c.MonthlyBudget!.Value,
+                    current.Where(r => r.CategoryId == c.Id).Sum(r => r.Amount)))
+                .OrderByDescending(b => b.Percent)
+                .ToList();
 
             vm.Recent = await _db.Transactions
                 .Include(t => t.Category)

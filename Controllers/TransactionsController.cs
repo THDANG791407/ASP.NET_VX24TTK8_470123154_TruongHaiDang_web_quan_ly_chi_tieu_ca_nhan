@@ -13,6 +13,8 @@ namespace QuanLyChiTieu.Controllers
     [Authorize]
     public class TransactionsController : Controller
     {
+        private const int PageSize = 20;
+
         private readonly ApplicationDbContext _context;
 
         public TransactionsController(ApplicationDbContext context) => _context = context;
@@ -53,13 +55,14 @@ namespace QuanLyChiTieu.Controllers
             if (!ok) ModelState.AddModelError("CategoryId", "Danh mục không hợp lệ.");
         }
 
-        public async Task<IActionResult> Index(string? month, CategoryType? type, int? categoryId, bool all = false)
+        // Bộ lọc dùng chung cho danh sách và xuất Excel
+        // Mặc định lọc theo tháng hiện tại; "all=true" và không chọn tháng thì xem tất cả
+        private (IQueryable<Transaction> Query, string MonthValue) BuildFilter(
+            string? month, CategoryType? type, int? categoryId, bool all)
         {
-            IQueryable<Transaction> query = _context.Transactions
-                .Include(t => t.Category)
-                .Where(t => t.UserId == CurrentUserId);
+            var userId = CurrentUserId;
+            IQueryable<Transaction> query = _context.Transactions.Where(t => t.UserId == userId);
 
-            // Mặc định lọc theo tháng hiện tại; "all=true" và không chọn tháng thì xem tất cả
             var monthValue = "";
             if (!(all && string.IsNullOrEmpty(month)))
             {
@@ -81,10 +84,33 @@ namespace QuanLyChiTieu.Controllers
                 query = query.Where(t => t.CategoryId == catId);
             }
 
-            var items = await query
+            return (query, monthValue);
+        }
+
+        public async Task<IActionResult> Index(
+            string? month, CategoryType? type, int? categoryId, bool all = false, int page = 1)
+        {
+            var (filtered, monthValue) = BuildFilter(month, type, categoryId, all);
+
+            var totalCount = await filtered.CountAsync();
+            var totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)PageSize));
+            page = Math.Clamp(page, 1, totalPages);
+
+            var items = await filtered
+                .Include(t => t.Category)
                 .OrderByDescending(t => t.Date)
                 .ThenByDescending(t => t.Id)
+                .Skip((page - 1) * PageSize)
+                .Take(PageSize)
                 .ToListAsync();
+
+            // Tổng thu chi tính trên toàn bộ kết quả lọc, không chỉ trang hiện tại
+            var income = await filtered
+                .Where(t => t.Category!.Type == CategoryType.Thu)
+                .SumAsync(t => t.Amount);
+            var expense = await filtered
+                .Where(t => t.Category!.Type == CategoryType.Chi)
+                .SumAsync(t => t.Amount);
 
             var vm = new TransactionListViewModel
             {
@@ -92,8 +118,12 @@ namespace QuanLyChiTieu.Controllers
                 Type = type,
                 CategoryId = categoryId,
                 Items = items,
-                Income = items.Where(t => t.Category!.Type == CategoryType.Thu).Sum(t => t.Amount),
-                Expense = items.Where(t => t.Category!.Type == CategoryType.Chi).Sum(t => t.Amount),
+                Income = income,
+                Expense = expense,
+                Page = page,
+                TotalPages = totalPages,
+                TotalCount = totalCount,
+                PageSize = PageSize,
                 Categories = await _context.Categories
                     .Where(c => c.UserId == CurrentUserId)
                     .OrderBy(c => c.Type)
@@ -101,6 +131,58 @@ namespace QuanLyChiTieu.Controllers
                     .ToListAsync()
             };
             return View(vm);
+        }
+
+        // Xuất toàn bộ kết quả đang lọc ra file CSV (mở được bằng Excel)
+        public async Task<IActionResult> Export(
+            string? month, CategoryType? type, int? categoryId, bool all = false)
+        {
+            var (filtered, _) = BuildFilter(month, type, categoryId, all);
+            var items = await filtered
+                .Include(t => t.Category)
+                .OrderBy(t => t.Date)
+                .ThenBy(t => t.Id)
+                .ToListAsync();
+
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine("sep=,"); // để Excel (cả bản tiếng Việt) tách đúng cột
+            sb.AppendLine("Ngày,Loại,Danh mục,Ghi chú,Số tiền");
+
+            decimal income = 0, expense = 0;
+            foreach (var t in items)
+            {
+                var isIncome = t.Category?.Type == CategoryType.Thu;
+                if (isIncome) income += t.Amount; else expense += t.Amount;
+
+                sb.AppendLine(string.Join(",",
+                    Fmt.Date(t.Date),
+                    isIncome ? "Thu nhập" : "Chi tiêu",
+                    Csv(t.Category?.Name),
+                    Csv(t.Note),
+                    t.Amount.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)));
+            }
+
+            sb.AppendLine();
+            sb.AppendLine($"Tổng thu,,,,{income.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}");
+            sb.AppendLine($"Tổng chi,,,,{expense.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}");
+            sb.AppendLine($"Chênh lệch,,,,{(income - expense).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}");
+
+            // BOM UTF-8 để Excel hiển thị đúng tiếng Việt
+            var bytes = new System.Text.UTF8Encoding(true).GetPreamble()
+                .Concat(System.Text.Encoding.UTF8.GetBytes(sb.ToString())).ToArray();
+            var fileName = $"GiaoDich_{DateTime.Now:yyyyMMdd_HHmm}.csv";
+            return File(bytes, "text/csv", fileName);
+        }
+
+        // Bọc ô trong dấu nháy kép nếu có dấu phẩy, nháy kép hoặc xuống dòng;
+        // thêm dấu ' trước ô bắt đầu bằng = + - @ (hoặc tab) để tránh Excel hiểu nhầm là công thức
+        private static string Csv(string? value)
+        {
+            if (string.IsNullOrEmpty(value)) return "";
+            if ("=+-@\t\r".Contains(value[0])) value = "'" + value;
+            if (value.IndexOfAny(new[] { ',', '"', '\n', '\r' }) >= 0)
+                return "\"" + value.Replace("\"", "\"\"") + "\"";
+            return value;
         }
 
         public async Task<IActionResult> Create()

@@ -3,9 +3,19 @@
     ViewData["Title"] = "Giao dịch";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
+@{
+    // Giữ nguyên bộ lọc hiện tại khi xuất Excel hoặc chuyển trang
+    var all = string.IsNullOrEmpty(Model.Month);
+}
+
+<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
     <h1 class="page-title mb-0">Giao dịch</h1>
-    <a asp-action="Create" class="btn btn-primary">+ Thêm giao dịch</a>
+    <div class="d-flex gap-2">
+        <a asp-action="Export" asp-route-month="@Model.Month" asp-route-type="@Model.Type"
+           asp-route-categoryId="@Model.CategoryId" asp-route-all="@all"
+           class="btn btn-outline-success">⬇ Xuất CSV</a>
+        <a asp-action="Create" class="btn btn-primary">+ Thêm giao dịch</a>
+    </div>
 </div>
 
 <div class="card app-card mb-3">
@@ -73,7 +83,7 @@
                 <tr>
                     <th>Ngày</th>
                     <th>Danh mục</th>
-                    <th>Ghi chú</th>
+                    <th class="d-none d-md-table-cell">Ghi chú</th>
                     <th class="text-end">Số tiền</th>
                     <th></th>
                 </tr>
@@ -83,13 +93,24 @@
                 {
                     var isIncome = t.Category?.Type == CategoryType.Thu;
                     <tr>
-                        <td class="text-nowrap">@Fmt.Date(t.Date)</td>
-                        <td><span class="badge @(isIncome ? "badge-thu" : "badge-chi")">@t.Category?.Name</span></td>
-                        <td class="text-muted">@t.Note</td>
+                        <td class="text-nowrap">
+                            <span class="d-none d-sm-inline">@Fmt.Date(t.Date)</span>
+                            <span class="d-sm-none">@Fmt.ShortDate(t.Date)</span>
+                        </td>
+                        <td>
+                            <span class="badge @(isIncome ? "badge-thu" : "badge-chi")">@t.Category?.Name</span>
+                            @if (!string.IsNullOrEmpty(t.Note))
+                            {
+                                <div class="d-md-none small text-muted mt-1">@t.Note</div>
+                            }
+                        </td>
+                        <td class="text-muted d-none d-md-table-cell">@t.Note</td>
                         <td class="text-end @(isIncome ? "amount-in" : "amount-out")">@(isIncome ? "+" : "-")@Fmt.Money(t.Amount)</td>
-                        <td class="text-end text-nowrap">
-                            <a asp-action="Edit" asp-route-id="@t.Id" class="btn btn-sm btn-outline-primary">Sửa</a>
-                            <a asp-action="Delete" asp-route-id="@t.Id" class="btn btn-sm btn-outline-danger">Xóa</a>
+                        <td class="text-end">
+                            <div class="d-flex flex-column flex-sm-row gap-1 justify-content-end">
+                                <a asp-action="Edit" asp-route-id="@t.Id" class="btn btn-sm btn-outline-primary">Sửa</a>
+                                <a asp-action="Delete" asp-route-id="@t.Id" class="btn btn-sm btn-outline-danger">Xóa</a>
+                            </div>
                         </td>
                     </tr>
                 }
@@ -107,4 +128,37 @@
             </tbody>
         </table>
     </div>
+    @if (Model.TotalPages > 1)
+    {
+        var first = (Model.Page - 1) * Model.PageSize + 1;
+        var last = first + Model.Items.Count - 1;
+        var start = Math.Max(1, Model.Page - 2);
+        var end = Math.Min(Model.TotalPages, start + 4);
+        start = Math.Max(1, end - 4);
+        <div class="card-footer bg-transparent d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span class="text-muted small">Hiển thị @first-@last trong @Model.TotalCount giao dịch</span>
+            <nav aria-label="Phân trang">
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item @(Model.Page == 1 ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-page="@(Model.Page - 1)"
+                           asp-route-month="@Model.Month" asp-route-type="@Model.Type"
+                           asp-route-categoryId="@Model.CategoryId" asp-route-all="@all">‹</a>
+                    </li>
+                    @for (var p = start; p <= end; p++)
+                    {
+                        <li class="page-item @(p == Model.Page ? "active" : "")">
+                            <a class="page-link" asp-action="Index" asp-route-page="@p"
+                               asp-route-month="@Model.Month" asp-route-type="@Model.Type"
+                               asp-route-categoryId="@Model.CategoryId" asp-route-all="@all">@p</a>
+                        </li>
+                    }
+                    <li class="page-item @(Model.Page == Model.TotalPages ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-page="@(Model.Page + 1)"
+                           asp-route-month="@Model.Month" asp-route-type="@Model.Type"
+                           asp-route-categoryId="@Model.CategoryId" asp-route-all="@all">›</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    }
 </div>

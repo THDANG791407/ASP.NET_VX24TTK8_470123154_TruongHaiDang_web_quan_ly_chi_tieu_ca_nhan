@@ -1,21 +1,29 @@
 @{
     var ctrl = ViewContext.RouteData.Values["controller"]?.ToString();
     var isAuth = User.Identity?.IsAuthenticated == true;
+    var bodyClass = ViewData["BodyClass"]?.ToString() ?? "";
 }
 <!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#08131f" />
     <title>@ViewData["Title"] - Quản lý chi tiêu</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-<body>
+<body class="@bodyClass">
     <header>
         <nav class="navbar navbar-expand-md navbar-dark app-nav">
             <div class="container">
-                <a class="navbar-brand fw-bold" asp-area="" asp-controller="Home" asp-action="Index">💰 Quản lý chi tiêu</a>
+                <a class="navbar-brand fw-bold" asp-area="" asp-controller="Home" asp-action="Index">
+                    <svg class="brand-coin" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+                        <circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2" />
+                        <rect x="11" y="11" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" />
+                    </svg>
+                    Quản lý chi tiêu
+                </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
                         aria-controls="mainNav" aria-expanded="false" aria-label="Mở menu">
                     <span class="navbar-toggler-icon"></span>
@@ -67,7 +75,7 @@
         </main>
     </div>
 
-    <footer class="app-footer text-center text-muted small">
+    <footer class="app-footer text-center small">
         &copy; @DateTime.Now.Year - Ứng dụng quản lý chi tiêu cá nhân
     </footer>
 
