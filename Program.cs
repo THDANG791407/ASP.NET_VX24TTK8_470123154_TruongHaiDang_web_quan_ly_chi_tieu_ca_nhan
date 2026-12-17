@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using QuanLyChiTieu.Data;
+using QuanLyChiTieu.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -28,6 +29,14 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
     .AddRoles<IdentityRole>()
     .AddErrorDescriber<QuanLyChiTieu.Helpers.VietnameseIdentityErrorDescriber>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
+
+// Liên kết đặt lại mật khẩu có hiệu lực 1 giờ
+builder.Services.Configure<DataProtectionTokenProviderOptions>(options =>
+    options.TokenLifespan = TimeSpan.FromHours(1));
+
+// Gửi email (quên mật khẩu) và bộ nhớ đệm để giới hạn tần suất gửi
+builder.Services.AddSingleton<IAppEmailSender, SmtpEmailSender>();
+builder.Services.AddMemoryCache();
 
 // Kiểm tra token chống CSRF cho mọi yêu cầu POST/PUT/DELETE
 builder.Services.AddControllersWithViews(options =>

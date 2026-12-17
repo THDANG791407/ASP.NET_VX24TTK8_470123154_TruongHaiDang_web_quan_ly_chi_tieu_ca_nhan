@@ -514,3 +514,18 @@ input:-webkit-autofill:focus {
 .auth-card .btn-primary { width: 100%; padding: .6rem 1rem; }
 
 .auth-switch { text-align: center; margin: 1.25rem 0 0; color: var(--muted); font-size: .95rem; }
+
+/* Mật khẩu tạm do quản trị viên cấp (hiển thị một lần) */
+.temp-password {
+    display: inline-block;
+    padding: .45rem .9rem;
+    border: 1px dashed var(--gold);
+    border-radius: 8px;
+    background: rgba(0, 0, 0, .25);
+    color: var(--gold);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 1.15rem;
+    letter-spacing: .08em;
+    user-select: all;
+    word-break: break-all;
+}

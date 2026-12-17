@@ -5,6 +5,14 @@
 
 <h1 class="page-title mb-3">Quản trị người dùng</h1>
 
+@if (TempData["TempPassword"] is string tempPassword)
+{
+    <div class="alert alert-warning" role="alert">
+        <div class="mb-1">Mật khẩu tạm của <strong>@TempData["TempPasswordUser"]</strong> (chỉ hiển thị một lần, hãy gửi cho người dùng và nhắc họ đổi lại sau khi đăng nhập):</div>
+        <div class="temp-password">@tempPassword</div>
+    </div>
+}
+
 <div class="row g-3 mb-4">
     <div class="col-md-4">
         <div class="stat-card">
@@ -33,7 +41,7 @@
                 <tr>
                     <th>Email</th>
                     <th>Vai trò</th>
-                    <th class="text-end">Giao dịch</th>
+                    <th class="text-end d-none d-md-table-cell">Giao dịch</th>
                     <th class="text-end d-none d-lg-table-cell">Tổng thu</th>
                     <th class="text-end d-none d-lg-table-cell">Tổng chi</th>
                     <th class="d-none d-lg-table-cell">Hoạt động gần nhất</th>
@@ -56,7 +64,7 @@
                                 <span class="badge bg-secondary">Người dùng</span>
                             }
                         </td>
-                        <td class="text-end">@u.TransactionCount</td>
+                        <td class="text-end d-none d-md-table-cell">@u.TransactionCount</td>
                         <td class="text-end amount-in d-none d-lg-table-cell">@Fmt.Money(u.TotalIncome)</td>
                         <td class="text-end amount-out d-none d-lg-table-cell">@Fmt.Money(u.TotalExpense)</td>
                         <td class="d-none d-lg-table-cell">@(u.LastActivity.HasValue ? Fmt.Date(u.LastActivity.Value) : "—")</td>
@@ -73,18 +81,25 @@
                         <td class="text-end">
                             @if (!u.IsSelf)
                             {
-                                if (u.IsLocked)
-                                {
-                                    <form asp-action="Unlock" asp-route-id="@u.Id" method="post" class="d-inline">
-                                        <button type="submit" class="btn btn-sm btn-outline-success">Mở khóa</button>
+                                <div class="d-flex flex-column flex-md-row gap-1 justify-content-end align-items-stretch">
+                                    <form asp-action="ResetPassword" asp-route-id="@u.Id" method="post"
+                                          data-email="@u.Email"
+                                          onsubmit="return confirm('Cấp lại mật khẩu cho ' + this.dataset.email + '? Mật khẩu cũ sẽ không dùng được nữa.');">
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary text-nowrap"><span class="d-none d-md-inline">Cấp lại mật khẩu</span><span class="d-md-none">Cấp lại MK</span></button>
                                     </form>
-                                }
-                                else
-                                {
-                                    <form asp-action="Lock" asp-route-id="@u.Id" method="post" class="d-inline">
-                                        <button type="submit" class="btn btn-sm btn-outline-danger">Khóa</button>
-                                    </form>
-                                }
+                                    @if (u.IsLocked)
+                                    {
+                                        <form asp-action="Unlock" asp-route-id="@u.Id" method="post">
+                                            <button type="submit" class="btn btn-sm btn-outline-success">Mở khóa</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <form asp-action="Lock" asp-route-id="@u.Id" method="post">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Khóa</button>
+                                        </form>
+                                    }
+                                </div>
                             }
                         </td>
                     </tr>

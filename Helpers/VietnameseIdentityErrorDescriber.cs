@@ -11,6 +11,9 @@ namespace QuanLyChiTieu.Helpers
         public override IdentityError ConcurrencyFailure() =>
             new() { Code = nameof(ConcurrencyFailure), Description = "Dữ liệu đã bị thay đổi, vui lòng thử lại." };
 
+        public override IdentityError InvalidToken() =>
+            new() { Code = nameof(InvalidToken), Description = "Liên kết đã hết hạn hoặc không hợp lệ." };
+
         public override IdentityError PasswordMismatch() =>
             new() { Code = nameof(PasswordMismatch), Description = "Mật khẩu không đúng." };
 
