@@ -1,0 +1,18 @@
+@{
+    Layout = "/Views/Shared/_Layout.cshtml";
+    var active = ViewData["ActivePage"]?.ToString() ?? "";
+}
+
+<h1 class="page-title mb-3">Tài khoản của tôi</h1>
+
+<ul class="nav nav-pills mb-4 gap-1 flex-wrap">
+    <li class="nav-item"><a class="nav-link @(active == "Index" ? "active" : "")" asp-area="Identity" asp-page="/Account/Manage/Index">Thông tin</a></li>
+    <li class="nav-item"><a class="nav-link @(active == "ChangePassword" ? "active" : "")" asp-area="Identity" asp-page="/Account/Manage/ChangePassword">Đổi mật khẩu</a></li>
+    <li class="nav-item"><a class="nav-link @(active == "PersonalData" ? "active" : "")" asp-area="Identity" asp-page="/Account/Manage/PersonalData">Dữ liệu cá nhân</a></li>
+</ul>
+
+@RenderBody()
+
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

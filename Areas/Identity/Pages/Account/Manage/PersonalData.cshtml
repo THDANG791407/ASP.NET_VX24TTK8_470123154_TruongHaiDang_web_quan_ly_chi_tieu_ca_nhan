@@ -1,0 +1,26 @@
+@page
+@model PersonalDataModel
+@{
+    ViewData["Title"] = "Dữ liệu cá nhân";
+    ViewData["ActivePage"] = "PersonalData";
+}
+
+<div class="card manage-card mb-3">
+    <div class="card-header">Tải dữ liệu của bạn</div>
+    <div class="card-body">
+        <p>Tải về một tệp JSON gồm thông tin tài khoản, toàn bộ danh mục và giao dịch của bạn.
+           Nếu chỉ cần bảng giao dịch để mở bằng Excel, hãy dùng nút "Xuất CSV" ở trang Giao dịch.</p>
+        <form method="post" asp-page="DownloadPersonalData">
+            <button type="submit" class="btn btn-outline-secondary">Tải dữ liệu (JSON)</button>
+        </form>
+    </div>
+</div>
+
+<div class="card manage-card danger-zone">
+    <div class="card-header">Xóa tài khoản</div>
+    <div class="card-body">
+        <p class="mb-3">Xóa vĩnh viễn tài khoản cùng toàn bộ danh mục và giao dịch của bạn.
+           <strong>Hành động này không thể hoàn tác.</strong></p>
+        <a asp-page="DeletePersonalData" class="btn btn-danger">Xóa tài khoản…</a>
+    </div>
+</div>

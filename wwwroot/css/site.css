@@ -529,3 +529,10 @@ input:-webkit-autofill:focus {
     user-select: all;
     word-break: break-all;
 }
+
+/* Trang tài khoản (Identity/Account/Manage) */
+.manage-card { max-width: 640px; }
+.manage-card dt { color: var(--muted); font-weight: 500; }
+.manage-card dd { overflow-wrap: anywhere; }
+.danger-zone { border-color: rgba(238, 123, 107, .45); }
+.danger-zone .card-header { color: var(--expense); }

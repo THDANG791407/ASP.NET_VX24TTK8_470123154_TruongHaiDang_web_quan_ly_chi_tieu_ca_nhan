@@ -1,0 +1,25 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Thông tin tài khoản";
+    ViewData["ActivePage"] = "Index";
+}
+
+<div class="card manage-card">
+    <div class="card-header">Thông tin tài khoản</div>
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-4">Email đăng nhập</dt>
+            <dd class="col-sm-8">@Model.Email</dd>
+
+            <dt class="col-sm-4">Vai trò</dt>
+            <dd class="col-sm-8">@(Model.IsAdmin ? "Quản trị viên" : "Người dùng")</dd>
+
+            <dt class="col-sm-4">Số danh mục</dt>
+            <dd class="col-sm-8">@Model.CategoryCount</dd>
+
+            <dt class="col-sm-4">Số giao dịch</dt>
+            <dd class="col-sm-8 mb-0">@Model.TransactionCount</dd>
+        </dl>
+    </div>
+</div>
